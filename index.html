@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Professional Dashboard - RetailPro POS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+:root {
+    --primary-bg: #f4f6f9;
+    --header-bg: #1e272e;
+    --sidebar-bg: #2c3e50;
+    --sidebar-hover: #34495e;
+    --accent-blue: #3498db;
+    --accent-green: #2ecc71;
+    --accent-orange: #f39c12;
+    --accent-red: #e74c3c;
+    --text-white: #ffffff;
+}
+
+body{
+    margin:0;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--primary-bg);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* HEADER */
+.header{
+    background: var(--header-bg);
+    color: var(--text-white);
+    padding: 15px 25px;
+    font-size: 22px;
+    font-weight: bold;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+}
+
+/* SIDEBAR */
+.sidebar{
+    position:fixed;
+    left:0;
+    top:56px;
+    width:260px;
+    height: calc(100% - 56px);
+    background: var(--sidebar-bg);
+    padding-top:20px;
+}
+
+.sidebar a{
+    display:block;
+    color: var(--text-white);
+    padding:18px 25px;
+    text-decoration:none;
+    font-size:18px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar a:hover{
+    background: var(--sidebar-hover);
+    padding-left: 35px;
+    border-left: 4px solid var(--accent-blue);
+    transition: 0.3s;
+}
+
+/* MAIN CONTENT */
+.main{
+    margin-left:260px;
+    margin-top: 60px;
+    padding:30px;
+    flex-grow: 1;
+}
+
+/* CARDS */
+.card-container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.05);
+}
+
+.card h3{
+    margin:0 0 10px 0;
+    font-size:14px;
+    color:#7f8c8d;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.card h2{
+    margin:0;
+    font-size:28px;
+    color: #2c3e50;
+}
+
+#reportDisplay {
+    display: none; 
+    color: var(--accent-blue);
+}
+
+.green-border{border-top:5px solid var(--accent-green);}
+.orange-border{border-top:5px solid var(--accent-orange);}
+.red-border{border-top:5px solid var(--accent-red);}
+.blue-border{border-top:5px solid var(--accent-blue);}
+
+/* FORM BOX */
+.form-box{
+    background:#fff;
+    padding:25px;
+    margin-top:30px;
+    border: 1px solid #ddd;
+}
+
+.form-input-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.form-box input{
+    padding:12px;
+    border: 1px solid #ddd;
+    flex: 1;
+    min-width: 200px;
+    font-size: 15px;
+    outline: none;
+}
+
+/* BUTTONS */
+button{
+    padding:12px 25px;
+    border:none;
+    cursor:pointer;
+    font-weight: 600;
+}
+
+.add-btn{ background: var(--accent-green); color:#fff; }
+.clear-btn{ background: var(--accent-red); color:#fff; }
+.del-btn{ background: var(--accent-red); color:#fff; padding: 5px 12px; font-size: 12px; border-radius: 4px; }
+.reset-btn{ background: var(--accent-orange); color:#fff; font-size: 11px; margin-top:10px; }
+.view-btn{ background: var(--accent-blue); color:#fff; width: 100%; margin-top: 10px;}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:#fff;
+    margin-top:20px;
+}
+
+th,td{
+    padding:15px;
+    text-align:center;
+    border: 1px solid #eee;
+}
+
+th{
+    background: var(--sidebar-bg);
+    color: var(--text-white);
+}
+
+.status-available { color: var(--accent-green); font-weight: bold; }
+.status-outofstock { color: var(--accent-red); font-weight: bold; }
+.status-low { color: var(--accent-orange); font-weight: bold; }
+
+.hidden{ display:none; }
+
+.footer {
+    margin-left: 260px;
+    background: var(--header-bg);
+    color: #fff;
+    text-align: center;
+    padding: 15px;
+}
+
+/* SEARCH BAR */
+.search-container {
+    margin-top: 20px;
+    width: 100%;
+}
+.search-container input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--accent-blue);
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+/* POPUP MODAL STYLES */
+#loginScreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85); 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.modal-content {
+    background: #fff;
+    padding: 40px;
+    border-radius: 12px;
+    text-align: center;
+    width: 320px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+    <div class="modal-content">
+        <h2 style="margin-top:0; color:#2c3e50;">Admin Access</h2>
+        <p style="color: #7f8c8d; font-size: 14px;">Please enter your password to continue.</p>
+        <input type="password" id="dashboardPassword" placeholder="Password"
+               style="width:100%; padding:12px; margin-bottom:15px; border:1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
+        <button onclick="checkPassword()" style="
+            width:100%;
+            padding:12px;
+            background:#3498db;
+            color:#fff;
+            border:none;
+            border-radius: 5px;
+            cursor:pointer;
+            font-size: 16px;
+        ">Login</button>
+        <p id="loginError" style="color:red; margin-top:10px; font-size: 14px;"></p>
+    </div>
+</div>
+
+<div class="header">
+    RetailPro POS - Dashboard
+</div>
+
+<div class="sidebar">
+    <a href="index.html">Dashboard</a>
+    <a href="bill.html">Sales Billing</a>
+    <a href="history.html">Sales History</a>
+</div>
+
+<div class="main">
+    <div class="card-container">
+        <div class="card green-border">
+            <h3>Today Sales</h3>
+            <h2 id="todaySales">0</h2>
+            <button class="reset-btn" onclick="resetTodaySales()">Reset Today</button>
+        </div>
+
+        <div class="card blue-border">
+            <h3>Sales Report</h3>
+            <div id="reportPlaceholder" style="font-size: 13px; color: #95a5a6; margin-bottom: 5px;">Select dates & view</div>
+            <h2 id="reportDisplay"><span id="periodSales">0</span></h2>
+            
+            <div class="report-controls" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+                <input type="date" id="startDate">
+                <input type="date" id="endDate">
+                <button class="view-btn" onclick="calculatePeriodSales()">View Report</button>
+            </div>
+        </div>
+
+        <div class="card orange-border" style="cursor:pointer" onclick="showAllProducts()">
+            <h3>Total Products</h3>
+            <h2 id="totalProducts">0</h2>
+        </div>
+
+        <div class="card red-border" style="cursor:pointer" onclick="showLowStock()">
+            <h3>Low Stock Items</h3>
+            <h2 id="lowStock">0</h2>
+        </div>
+    </div>
+
+    <div class="form-box">
+        <h3>Inventory Management</h3>
+        <div class="form-input-container">
+            <input type="text" id="pid" placeholder="Product ID" oninput="checkExistingProduct(this.value)">
+            <input type="text" id="pname" placeholder="Product Name">
+            <input type="number" id="pqty" placeholder="Add Quantity">
+            <input type="number" id="price" placeholder="Price">
+        </div>
+        <div style="margin-top: 20px;">
+            <button class="add-btn" onclick="addProduct()">Save Product</button>
+            <button class="clear-btn" onclick="clearProducts()" style="margin-left:10px;">Clear All</button>
+        </div>
+    </div>
+
+    <div id="productSection" class="hidden">
+        <div style="display:flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+            <h3 id="inventoryTitle">Inventory List</h3>
+            <button onclick="document.getElementById('productSection').classList.add('hidden')" style="background:#7f8c8d; color:white; padding:5px 15px;">Close</button>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="searchInput" onkeyup="searchProducts()" placeholder="Search by Product ID or Name...">
+        </div>
+
+        <table id="fullInventoryTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="productTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="footer">
+     2026 RetailPro POS System
+</div>
+
+<script>
+const ADMIN_PASS = "admin123";
+
+window.onload = function(){
+    if(sessionStorage.getItem("dashboardAccess") === "granted"){
+        document.getElementById("loginScreen").style.display = "none";
+    }
+    loadDashboard();
+}
+
+function loadDashboard(){
+    let today = new Date();
+    let firstDay = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split("T")[0];
+    let lastDay = today.toISOString().split("T")[0];
+    document.getElementById("startDate").value = firstDay;
+    document.getElementById("endDate").value = lastDay;
+    updateDashboard();
+}
+
+function updateDashboard(){
+    const sales = JSON.parse(localStorage.getItem("sales")) || [];
+    const products = JSON.parse(localStorage.getItem("products")) || [];
+    let todayStr = new Date().toISOString().split("T")[0];
+    let todayAmt = 0;
+
+    sales.forEach(sale => {
+        if(sale.date === todayStr) todayAmt += parseFloat(sale.total);
+    });
+
+    document.getElementById("todaySales").innerText = todayAmt.toLocaleString();
+    document.getElementById("totalProducts").innerText = products.length;
+
+    let lowStockCount = products.filter(p => p.qty <= 5).length;
+    document.getElementById("lowStock").innerText = lowStockCount;
+}
+
+function calculatePeriodSales() {
+    const sales = JSON.parse(localStorage.getItem("sales")) || [];
+    const start = document.getElementById("startDate").value;
+    const end = document.getElementById("endDate").value;
+    if(!start || !end) return;
+    let periodTotal = 0;
+    sales.forEach(sale => {
+        if(sale.date >= start && sale.date <= end) periodTotal += parseFloat(sale.total);
+    });
+    document.getElementById("periodSales").innerText = periodTotal.toLocaleString();
+    document.getElementById("reportPlaceholder").style.display = "none";
+    document.getElementById("reportDisplay").style.display = "block";
+}
+
+// AUTO-CLEAR LOGIC: Automatically clears name/price if ID is removed or changed
+function checkExistingProduct(id) {
+    const nameInput = document.getElementById("pname");
+    const priceInput = document.getElementById("price");
+    
+    if(!id) {
+        nameInput.value = "";
+        priceInput.value = "";
+        return;
+    }
+    
+    const products = JSON.parse(localStorage.getItem("products")) || [];
+    const existing = products.find(p => p.id === id);
+    
+    if(existing) {
+        nameInput.value = existing.name;
+        priceInput.value = existing.price;
+    } else {
+        // Clear if user changes the ID (e.g. 1 becomes 12)
+        nameInput.value = "";
+        priceInput.value = "";
+    }
+}
+
+function addProduct(){
+    let id = document.getElementById("pid").value;
+    let name = document.getElementById("pname").value;
+    let qty = parseInt(document.getElementById("pqty").value);
+    let productPrice = parseFloat(document.getElementById("price").value);
+
+    if(!id || !name || isNaN(qty) || isNaN(productPrice)) return alert("Fill all fields");
+
+    let products = JSON.parse(localStorage.getItem("products")) || [];
+    let idx = products.findIndex(p => p.id === id);
+
+    if(idx !== -1){
+        products[idx].qty += qty;
+        products[idx].price = productPrice;
+    } else {
+        products.push({id, name, qty, price: productPrice});
+    }
+
+    localStorage.setItem("products", JSON.stringify(products));
+    if(window.syncToFirebase) window.syncToFirebase();
+    location.reload();
+}
+
+function resetTodaySales(){
+    if(!confirm("Reset today's sales?")) return;
+    let sales = JSON.parse(localStorage.getItem("sales")) || [];
+    let today = new Date().toISOString().split("T")[0];
+    localStorage.setItem("sales", JSON.stringify(sales.filter(s => s.date !== today)));
+    if(window.syncToFirebase) window.syncToFirebase();
+    updateDashboard();
+}
+
+function clearProducts(){
+    if(prompt("Enter Admin Password to Clear All (admin123)") === ADMIN_PASS) {
+        localStorage.removeItem("products");
+        if(window.syncToFirebase) window.syncToFirebase();
+        location.reload();
+    }
+}
+
+function deleteProduct(id){
+    if(prompt("Enter Admin Password to Delete (admin123)") === ADMIN_PASS) {
+        let products = JSON.parse(localStorage.getItem("products")) || [];
+        products = products.filter(p => p.id !== id);
+        localStorage.setItem("products", JSON.stringify(products));
+        if(window.syncToFirebase) window.syncToFirebase();
+        location.reload();
+    }
+}
+
+function renderTable(filter = "all") {
+    const section = document.getElementById("productSection");
+    section.classList.remove("hidden");
+    let products = JSON.parse(localStorage.getItem("products")) || [];
+    let tbody = document.getElementById("productTable");
+    tbody.innerHTML = "";
+
+    if(filter === "low") {
+        products = products.filter(p => p.qty <= 5);
+        document.getElementById("inventoryTitle").innerText = "Low Stock Items List";
+    } else {
+        document.getElementById("inventoryTitle").innerText = "All Inventory List";
+    }
+
+    products.forEach(p => {
+        let status = p.qty <= 0 ? "Out of Stock" : (p.qty <= 5 ? "Low Stock" : "Available");
+        let cls = p.qty <= 0 ? "status-outofstock" : (p.qty <= 5 ? "status-low" : "status-available");
+        let row = tbody.insertRow();
+        row.innerHTML = `
+            <td>${p.id}</td>
+            <td>${p.name}</td>
+            <td>${p.qty}</td>
+            <td>${p.price}</td>
+            <td class="${cls}">${status}</td>
+            <td><button class="del-btn" onclick="deleteProduct('${p.id}')">Delete</button></td>
+        `;
+    });
+}
+
+function showAllProducts() { renderTable("all"); }
+function showLowStock() { renderTable("low"); }
+
+function searchProducts() {
+    let input = document.getElementById("searchInput").value.toLowerCase();
+    let table = document.getElementById("fullInventoryTable");
+    let tr = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < tr.length; i++) {
+        let idCell = tr[i].getElementsByTagName("td")[0];
+        let nameCell = tr[i].getElementsByTagName("td")[1];
+        if (idCell || nameCell) {
+            let idText = idCell.textContent || idCell.innerText;
+            let nameText = nameCell.textContent || nameCell.innerText;
+            if (idText.toLowerCase().indexOf(input) > -1 || nameText.toLowerCase().indexOf(input) > -1) {
+                tr[i].style.display = "";
+            } else {
+                tr[i].style.display = "none";
+            }
+        }
+    }
+}
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-database.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCWRexC9RCiPz9icJQggkCqGvB3jAI8PcI",
+    authDomain: "softwarebytechcoffee.firebaseapp.com",
+    projectId: "softwarebytechcoffee",
+    storageBucket: "softwarebytechcoffee.firebasestorage.app",
+    messagingSenderId: "196419593570",
+    appId: "1:196419593570:web:db41eeef98bcb96ac9383b",
+    measurementId: "G-442FHYBHPX",
+    databaseURL: "https://softwarebytechcoffee-default-rtdb.firebaseio.com/"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const auth = getAuth(app);
+
+  // GLOBAL LOGIN (Firebase Auth)
+  window.checkPassword = async function() {
+      const email = "kesarsharma020@gmail.com"; 
+      const password = document.getElementById("dashboardPassword").value;
+      
+      try {
+          // Authenticators for Cloud Sync
+          await signInWithEmailAndPassword(auth, email, password);
+          sessionStorage.setItem("dashboardAccess", "granted");
+          document.getElementById("loginScreen").style.display = "none";
+          location.reload(); 
+      } catch (error) {
+          // Local bypass for convenience
+          if(password === ADMIN_PASS){
+             sessionStorage.setItem("dashboardAccess", "granted");
+             document.getElementById("loginScreen").style.display = "none";
+          } else {
+             document.getElementById("loginError").innerText = "Access Denied!";
+          }
+      }
+  };
+
+  // MULTI-DEVICE SYNC: Automatically refreshes UI when cloud data changes
+  onAuthStateChanged(auth, (user) => {
+      onValue(ref(db, '/'), (snapshot) => {
+          const data = snapshot.val();
+          if (data) {
+              if(data.inventory) localStorage.setItem("products", JSON.stringify(data.inventory));
+              if(data.sales_history) localStorage.setItem("sales", JSON.stringify(data.sales_history));
+              updateDashboard(); 
+          }
+      });
+  });
+
+  window.syncToFirebase = function() {
+      const products = JSON.parse(localStorage.getItem("products")) || [];
+      const sales = JSON.parse(localStorage.getItem("sales")) || [];
+      set(ref(db, 'inventory/'), products);
+      set(ref(db, 'sales_history/'), sales);
+  };
+</script>
+
+</body>
+</html>

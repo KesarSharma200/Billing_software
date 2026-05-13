@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Retail Billing - PATEL ENTERPRISES</title>
+
+<style>
+:root {
+    --primary-bg: #f4f6f9;
+    --header-bg: #1e272e;
+    --sidebar-bg: #2c3e50;
+    --sidebar-hover: #34495e;
+    --accent-blue: #3498db;
+    --accent-green: #2ecc71;
+    --accent-orange: #e67e22;
+    --text-white: #ffffff;
+}
+
+html,body{ margin:0; padding:0; font-family: 'Segoe UI', Arial, sans-serif; background: var(--primary-bg); }
+
+.top-header{ 
+    background: var(--header-bg); 
+    color: var(--text-white); 
+    padding:15px 25px; 
+    font-size:22px; 
+    font-weight:bold; 
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.layout{ display:flex; }
+
+.sidebar{ 
+    width:260px; 
+    background: var(--sidebar-bg); 
+    min-height:100vh; 
+    color: var(--text-white); 
+    padding-top:20px; 
+    position: sticky;
+    top: 0;
+}
+.sidebar a{ 
+    display:block; 
+    color: var(--text-white); 
+    text-decoration:none; 
+    padding:18px 25px; 
+    font-size:18px; 
+    border-bottom:1px solid rgba(255,255,255,0.05); 
+    transition: 0.3s;
+}
+.sidebar a:hover{ 
+    background: var(--sidebar-hover); 
+    padding-left: 35px; 
+    border-left: 4px solid var(--accent-blue);
+}
+
+.content{ flex:1; padding:30px; }
+
+/* A4 CONTAINER - ORIGINAL LOOK */
+.bill-container{ 
+    width:800px; 
+    margin:0 auto; 
+    background:#fff; 
+    padding:40px; 
+    border:1px solid #ddd; 
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    min-height: 1050px; /* Forces A4 size look */
+    display: flex;
+    flex-direction: column;
+}
+
+.company-header{ text-align:center; margin-bottom:10px; }
+.company-header h1{ margin:0; font-size:28px; letter-spacing:1px; color: #2c3e50; }
+.company-header p{ margin:3px 0; color: #7f8c8d; font-size: 14px;}
+
+.estimate-title{ 
+    text-align:center; 
+    font-weight:bold; 
+    border-top: 1px solid #000; 
+    border-bottom: 1px solid #000; 
+    padding:8px; 
+    margin:15px 0 25px 0; 
+    font-size: 18px;
+    letter-spacing: 2px;
+}
+
+.top-section{ display:flex; justify-content:space-between; margin-bottom:20px; }
+.left-box{ width:55%; }
+.right-box{ width:35%; }
+
+.input-group{ display:flex; margin-bottom:8px; align-items: center; }
+.input-group label{ width:90px; font-weight:bold; color: #34495e; font-size: 14px;}
+.input-group input{ border:none; border-bottom:1px dotted #ccc; width:100%; outline: none; padding: 3px; font-size: 14px;}
+
+/* ORIGINAL TABLE WITH FIXED BOXES */
+table{ width:100%; border-collapse:collapse; margin-top: 10px; table-layout: fixed; border: 1px solid #000;}
+table, th, td{ border:1px solid #000; }
+th{ padding:10px; font-size:14px; background: #f8f9fa; color: #2c3e50; }
+td{ padding:8px; font-size:14px; height: 35px; }
+
+input.table-input {
+    width: 95%;
+    border: none;
+    padding: 5px;
+    font-size: 14px;
+    outline: none;
+    text-align: inherit;
+    background: transparent;
+}
+
+.col-no{ width:40px; text-align:center; }
+.col-item{ width:350px; }
+.col-qty{ width:80px; text-align:center; }
+.col-rate{ width:100px; text-align:center; }
+.col-amount{ width:120px; text-align:right; padding-right: 15px; font-weight: bold;}
+
+.stock-error { color: red; font-size: 10px; display: block; font-weight: bold; position: absolute; }
+
+.total-section {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0px;
+}
+
+.total-box{ 
+    width: 236px; 
+    border: 1px solid #000;
+    border-top: none;
+}
+.total-row{ 
+    display:flex; 
+    justify-content:space-between; 
+    font-weight:bold; 
+    padding:10px; 
+    font-size: 18px;
+}
+
+.controls{ margin-top:40px; clear:both; display: flex; gap: 15px; justify-content: center; }
+button{ 
+    padding:12px 25px; 
+    color:#fff; 
+    border:none; 
+    cursor:pointer; 
+    font-weight: bold; 
+    border-radius: 5px; 
+    transition: 0.2s;
+}
+button:hover { opacity: 0.9; transform: translateY(-1px); }
+
+.footer-pos{ 
+    margin-left:260px;
+    background: var(--header-bg); 
+    color: var(--text-white); 
+    text-align:center; 
+    padding:15px; 
+    font-size:14px;
+}
+
+@media print {
+    .controls, .sidebar, .top-header, .footer-pos, .id-input-box, .stock-error { display:none !important; }
+    body { background:#fff; }
+    .bill-container { border:none; width:100%; padding:0; margin: 0; box-shadow: none; min-height: auto;}
+    .layout { display: block; }
+    .content { padding: 0; }
+    input.table-input { border:none !important; background: transparent !important; pointer-events: none;}
+}
+</style>
+</head>
+<body>
+
+<div class="top-header">Retail Billing & Management System</div>
+
+<div class="layout">
+    <div class="sidebar">
+        <a href="index.html">Dashboard</a>
+        <a href="bill.html">Sales Billing</a>
+        <a href="history.html">Sales History</a>
+    </div>
+
+    <div class="content">
+        <div class="bill-container" id="printableBill">
+            <div class="company-header">
+                <h1>PATEL ENTERPRISES</h1>
+                <p>Wholesale All Types Of Aluminum Hardware & Glass Window Hardware</p>
+                <p>S.No 25/1/1, Gajanan Colony, Tathawade, Pune-411033</p>
+                <p>Contact: 9960747623</p>
+            </div>
+
+            <div class="estimate-title">INVOICE</div>
+
+            <div class="top-section">
+                <div class="left-box">
+                    <div class="input-group"><label>Name:</label><input type="text" id="custName" placeholder="Customer Name"></div>
+                    <div class="input-group"><label>Mobile:</label><input type="text" id="custMobile" placeholder="Contact Number"></div>
+                </div>
+                <div class="right-box">
+                    <div class="input-group"><label>Date:</label><input type="date" id="currentDate"></div>
+                    <div class="input-group"><label>Bill No:</label><input type="text" id="billNo" readonly style="background:#f9f9f9; cursor:not-allowed;"></div>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-no">NO</th>
+                        <th class="col-item">ITEM NAME</th>
+                        <th class="col-qty">QTY</th>
+                        <th class="col-rate">RATE</th>
+                        <th class="col-amount">AMOUNT</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+
+            <div class="total-section">
+                <div class="total-box">
+                    <div class="total-row">
+                        <span>Grand Total</span>
+                        <span id="grandTotal">0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button onclick="addRow()" style="background: var(--sidebar-bg);">+ Add Line</button>
+                <button id="saveBtn" onclick="sellProducts()" style="background: var(--accent-green);">Save Sale</button>
+                <button onclick="window.print()" style="background: var(--accent-blue);">Print Bill</button>
+                <button onclick="location.reload()" style="background: var(--accent-orange);">Next Bill</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="footer-pos">2026 RetailPro POS System</div>
+
+<script>
+document.getElementById('currentDate').valueAsDate = new Date();
+
+function getProducts() { return JSON.parse(localStorage.getItem("products")) || []; }
+function getSales() { return JSON.parse(localStorage.getItem("sales")) || []; }
+
+function generateBillNo() {
+    const sales = getSales();
+    const lastBill = sales.length > 0 ? Math.max(...sales.map(s => parseInt(s.billNo) || 0)) : 100;
+    document.getElementById('billNo').value = lastBill + 1;
+}
+
+function addRow() {
+    const tbody = document.getElementById("tableBody");
+    const rowCount = tbody.rows.length + 1;
+    const row = tbody.insertRow();
+    row.innerHTML = `
+        <td class="col-no">${rowCount}</td>
+        <td class="col-item">
+            <input type="number" class="table-input id-input-box" placeholder="ID" onblur="fetchProduct(this)" style="width:40px; border-right:1px solid #eee; float:left;">
+            <input type="text" class="table-input item-name-input" placeholder="" style="width:75%; float:left; padding-left:10px;">
+        </td>
+        <td class="col-qty">
+            <input type="number" class="table-input qty-input" value="" oninput="validateStock(this)">
+            <span class="stock-error"></span>
+        </td>
+        <td class="col-rate"><input type="number" class="table-input rate-input" value="" oninput="calculateRow(this)"></td>
+        <td class="col-amount"></td>
+    `;
+}
+
+function fetchProduct(input) {
+    const id = input.value;
+    if(!id) return;
+    const product = getProducts().find(p => p.id == id);
+    const row = input.closest("tr");
+    
+    if (product) {
+        row.querySelector(".item-name-input").value = product.name;
+        row.querySelector(".rate-input").value = product.price;
+        row.querySelector(".qty-input").value = 1;
+        validateStock(row.querySelector(".qty-input"));
+    }
+}
+
+function validateStock(input) {
+    const row = input.closest("tr");
+    const id = row.querySelector(".id-input-box").value;
+    const qtyRequested = parseInt(input.value) || 0;
+    const errorSpan = row.querySelector(".stock-error");
+    const product = getProducts().find(p => p.id == id);
+    
+    if (product && qtyRequested > product.qty) {
+        errorSpan.innerText = "Only " + product.qty + " left";
+        document.getElementById('saveBtn').disabled = true;
+    } else {
+        errorSpan.innerText = "";
+        document.getElementById('saveBtn').disabled = false;
+    }
+    calculateRow(input);
+}
+
+function calculateRow(input) {
+    const row = input.closest("tr");
+    const qty = parseFloat(row.querySelector(".qty-input").value) || 0;
+    const rate = parseFloat(row.querySelector(".rate-input").value) || 0;
+    row.cells[4].innerText = qty > 0 ? (qty * rate).toFixed(2) : "";
+    calculateTotal();
+}
+
+function calculateTotal() {
+    let total = 0;
+    document.querySelectorAll(".col-amount").forEach(cell => {
+        total += parseFloat(cell.innerText) || 0;
+    });
+    document.getElementById("grandTotal").innerText = total.toFixed(2);
+}
+
+async function sellProducts() {
+    let products = getProducts();
+    let sales = getSales();
+    let items = [];
+    let grandTotal = 0;
+
+    document.querySelectorAll("#tableBody tr").forEach(row => {
+        const id = row.querySelector(".id-input-box").value;
+        const qty = parseInt(row.querySelector(".qty-input").value) || 0;
+        if(id && qty > 0) {
+            const name = row.querySelector(".item-name-input").value;
+            const rate = parseFloat(row.querySelector(".rate-input").value) || 0;
+            items.push({ id, name, qty, rate, amount: qty*rate });
+            grandTotal += qty*rate;
+            let idx = products.findIndex(p => p.id == id);
+            if(idx !== -1) products[idx].qty -= qty;
+        }
+    });
+
+    if(items.length === 0) return alert("Items add karein!");
+
+    sales.push({
+        billNo: document.getElementById('billNo').value,
+        customer: document.getElementById('custName').value || "Cash",
+        mobile: document.getElementById('custMobile').value || "N/A",
+        date: document.getElementById('currentDate').value,
+        items,
+        total: grandTotal.toFixed(2)
+    });
+
+    localStorage.setItem("products", JSON.stringify(products));
+    localStorage.setItem("sales", JSON.stringify(sales));
+
+    try {
+        const { getDatabase, ref, set } = await import("https://www.gstatic.com/firebasejs/12.9.0/firebase-database.js");
+        const db = getDatabase();
+        await set(ref(db, 'inventory/'), products);
+        await set(ref(db, 'sales_history/'), sales);
+        alert("Bill Saved!");
+        document.getElementById('saveBtn').disabled = true;
+    } catch(e) { console.error(e); }
+}
+
+window.onload = () => {
+    generateBillNo();
+    for(let i=0; i<10; i++) addRow(); // FIXED 10 ROWS
+};
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-database.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyCWRexC9RCiPz9icJQggkCqGvB3jAI8PcI",
+    authDomain: "softwarebytechcoffee.firebaseapp.com",
+    projectId: "softwarebytechcoffee",
+    databaseURL: "https://softwarebytechcoffee-default-rtdb.firebaseio.com/"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  onValue(ref(db, '/'), (s) => {
+      const d = s.val();
+      if(d){
+          if(d.inventory) localStorage.setItem("products", JSON.stringify(d.inventory));
+          if(d.sales_history) localStorage.setItem("sales", JSON.stringify(d.sales_history));
+          generateBillNo();
+      }
+  });
+</script>
+</body>
+</html>
